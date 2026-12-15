@@ -17,49 +17,50 @@ const userSessions = new Map();
 
 const TEXTS = {
   welcome:
-    "Hola, bienvenido al canal de *Dennis Baldivieso* (www.dennisbaldivieso.com).\n\n" +
-    "Mentoría práctica para principiantes en la *Bolsa de EE. UU.* desde cero, paso a paso y con control total de tu capital.\n\n" +
-    "¿Cómo deseas continuar?\n" +
-    "*1* o *INICIO* — Iniciar diagnóstico para mentoría 1 a 1\n" +
-    "*2* o *MODULOS* — Ver el resumen de los 5 módulos\n" +
-    "*3* o *BROKER* — Dudas sobre bróker (Interactive Brokers) y capital\n" +
-    "*4* o *ASESOR* — Hablar directamente con Dennis",
+    "👋 ¡Hola! Bienvenido al canal oficial de *Dennis Baldivieso* (www.dennisbaldivieso.com) 📈\n\n" +
+    "🎓 Mentoría práctica para principiantes en la *Bolsa de EE. UU.* desde cero, paso a paso y con el 100% del control de tu capital 🔐.\n\n" +
+    "Elige una opción para comenzar:\n" +
+    "1️⃣ *INICIO* — Iniciar diagnóstico para mentoría 1 a 1 🎯\n" +
+    "2️⃣ *MODULOS* — Ver el resumen de los 5 módulos 📚\n" +
+    "3️⃣ *BROKER* — Dudas sobre bróker (Interactive Brokers) y capital 🏦\n" +
+    "4️⃣ *ASESOR* — Hablar directamente con Dennis 💬",
 
   modulesSummary:
-    "*Resumen de los 5 Módulos — Mentoría en Bolsa de EE. UU.*\n" +
-    "• Abrir y verificar tu cuenta en un bróker regulado en EE. UU. (ej. Interactive Brokers).\n" +
-    "• Diferenciar acciones, ETFs (como el S&P 500 o NASDAQ-100) y dividendos.\n" +
-    "• Ejecutar tu primera compra real con gestión de riesgo y estrategia.\n" +
-    "• Armar un plan de inversión mensual acorde a tu presupuesto.\n" +
-    "• Mantener el 100 % del control de tu capital sin depender de promesas irreales.\n\n" +
-    "Más detalles en: " + SITE_URL + "\n\n" +
-    "Responde *1* para iniciar tu diagnóstico o *4* para contactar directo.",
+    "📚 *Resumen de los 5 Módulos — Mentoría en Bolsa de EE. UU.* 📊\n" +
+    "✅ Abrir y verificar tu propia cuenta en un bróker regulado en EE. UU. (ej. Interactive Brokers).\n" +
+    "✅ Diferenciar acciones, ETFs (como el S&P 500 o NASDAQ-100) y dividendos.\n" +
+    "✅ Ejecutar tu primera compra real con estrategia y gestión de riesgo.\n" +
+    "✅ Armar un plan de inversión mensual acorde a tu presupuesto.\n" +
+    "✅ Mantener el 100% del control de tu capital sin depender de promesas irreales.\n\n" +
+    "🌐 Más detalles en: " + SITE_URL + "\n\n" +
+    "🚀 Responde *1* para iniciar tu diagnóstico o *4* para contactar directo con Dennis.",
 
   brokerInfo:
-    "*Sobre bróker y control de tu capital*\n" +
-    "El enfoque del programa es educativo y práctico: aprendes a operar desde tu propia cuenta en un bróker regulado (como Interactive Brokers), manteniendo siempre el control de tus fondos y construyendo hábitos constantes sin requerir grandes montos iniciales.\n\n" +
-    "Responde *1* para el diagnóstico o *2* para ver el resumen de los módulos.",
+    "🏦 *Sobre bróker y control de tu capital* 🔐\n" +
+    "💡 El enfoque del programa es educativo y práctico: aprendes a operar desde tu propia cuenta en un bróker regulado (como Interactive Brokers), manteniendo siempre el control de tus fondos y construyendo hábitos constantes sin requerir grandes montos iniciales.\n\n" +
+    "🌐 Conoce más en: " + SITE_URL + "\n\n" +
+    "📌 Responde *1* para iniciar tu diagnóstico o *4* para hablar directo con Dennis.",
 
   askBroker:
-    "*Paso 1 de 3:* ¿Ya tienes cuenta abierta en un bróker de EE. UU. (por ejemplo, Interactive Brokers) o partes completamente desde cero?\n" +
-    "(Responde brevemente)",
+    "📝 *Paso 1 de 3:* ¿Ya tienes cuenta abierta en un bróker de EE. UU. (por ejemplo, Interactive Brokers) o partes completamente desde cero? 🏦\n" +
+    "✍️ Responde brevemente.",
 
   askGoal:
-    "*Paso 2 de 3:* ¿Cuál es tu objetivo principal o qué tema te interesa más?\n" +
-    "(Ej.: S&P 500, ETFs de dividendos, acciones tecnológicas, plan mensual o evitar errores al empezar)",
+    "🎯 *Paso 2 de 3:* ¿Cuál es tu objetivo principal o qué tema te interesa más? 📊\n" +
+    "💡 Ej.: S&P 500, ETFs de dividendos, acciones tecnológicas, plan mensual o evitar errores al empezar.",
 
   askPreference:
-    "*Paso 3 de 3:* ¿Prefieres que Dennis te contacte para coordinar una mentoría 1 a 1 o deseas recibir primero más información en " +
-    SITE_URL + "?",
+    "🗓️ *Paso 3 de 3:* ¿Prefieres que Dennis te contacte para coordinar una mentoría 1 a 1 o deseas revisar primero más información en " +
+    SITE_URL + "? 🤝",
 
   completed:
-    "¡Listo! Registré tus respuestas y envié el resumen a *Dennis Baldivieso* (" + ADMIN_PHONE_NUMBER + ").\n\n" +
-    "En breve se pondrá en contacto contigo. También puedes revisar más información en " + SITE_URL + ".\n" +
-    "*(Nota: El contenido es de formación y educación financiera práctica, no constituye asesoría financiera regulada ni promesa de rentabilidad garantizada.)*",
+    "🎉 ¡Listo! Registré tus respuestas y envié el resumen a *Dennis Baldivieso* (" + ADMIN_PHONE_NUMBER + ") 📲.\n\n" +
+    "⏳ En breve se pondrá en contacto contigo. También puedes visitar " + SITE_URL + ".\n\n" +
+    "⚠️ *Nota:* El contenido es de formación y educación financiera práctica; no constituye asesoría financiera regulada ni promesa de rentabilidad garantizada.",
 
   escalated:
-    "Perfecto, ya notifiqué a *Dennis Baldivieso* para que atienda tu consulta directamente.\n\n" +
-    "Mientras tanto, puedes visitar " + SITE_URL + " o escribir *MENU* para ver las opciones."
+    "💬 ¡Perfecto! Ya notifiqué a *Dennis Baldivieso* para que atienda tu consulta de forma directa 📲.\n\n" +
+    "⏳ Por favor aguarda su respuesta por este medio. Mientras tanto, puedes conocer más en " + SITE_URL + " 🌐."
 };
 
 async function sendWhatsAppMessage(to, body) {
@@ -87,12 +88,12 @@ async function sendWhatsAppMessage(to, body) {
 
 async function notifyAdmin(prospectPhone, origin, data) {
   const alertMsg =
-    "📌 *Nuevo prospecto — dennisbaldivieso.com*\n" +
-    "• WhatsApp: " + prospectPhone + "\n" +
-    "• Origen: " + origin + "\n" +
-    (data.broker ? "• Bróker / Punto de partida: " + data.broker + "\n" : "") +
-    (data.goal ? "• Objetivo / Consulta: " + data.goal + "\n" : "") +
-    (data.preference ? "• Preferencia: " + data.preference + "\n" : "");
+    "🔔 *Nuevo prospecto — dennisbaldivieso.com*\n" +
+    "📱 WhatsApp: " + prospectPhone + "\n" +
+    "📍 Origen: " + origin + "\n" +
+    (data.broker ? "🏦 Bróker / Punto de partida: " + data.broker + "\n" : "") +
+    (data.goal ? "🎯 Objetivo / Consulta: " + data.goal + "\n" : "") +
+    (data.preference ? "🤝 Preferencia: " + data.preference + "\n" : "");
 
   await sendWhatsAppMessage(ADMIN_PHONE_NUMBER, alertMsg);
 }
@@ -110,8 +111,8 @@ async function handleIncomingText(from, rawText) {
     await notifyAdmin(from, "FORM_CONTACTO (Web)", { goal: text });
     await sendWhatsAppMessage(
       from,
-      "¡Gracias por escribir desde *dennisbaldivieso.com*! Ya recibí los datos de tu formulario y se los envié a Dennis para seguimiento.\n\n" +
-        "Si deseas ver el resumen de los módulos, responde *2* o *MODULOS*."
+      "✅ ¡Gracias por escribir desde *dennisbaldivieso.com*! Ya envié los datos de tu formulario a *Dennis Baldivieso* para seguimiento 📲.\n\n" +
+        "⏳ En breve te responderá. Si quieres ver el temario mientras esperas, responde *2* o *MODULOS* 📚."
     );
     return;
   }
