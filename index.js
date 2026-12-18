@@ -8,12 +8,17 @@ const PORT = process.env.PORT || 3000;
 const PHONE_NUMBER_ID = process.env.PHONE_NUMBER_ID;
 const WHATSAPP_TOKEN = process.env.WHATSAPP_TOKEN;
 const VERIFY_TOKEN = process.env.VERIFY_TOKEN;
-const ADMIN_PHONE_NUMBER = process.env.ADMIN_PHONE_NUMBER || "59178957017";
+const ADMIN_PHONE_NUMBER = process.env.ADMIN_PHONE_NUMBER || "59175767760";
+const ADMIN_API_KEY = process.env.ADMIN_API_KEY;
+// Opcional: plantilla aprobada en Meta para alertar al equipo fuera de la ventana de 24h
+const ADMIN_TEMPLATE_NAME = process.env.ADMIN_TEMPLATE_NAME;
+const ADMIN_TEMPLATE_LANG = process.env.ADMIN_TEMPLATE_LANG || "es";
 
 const SITE_URL = "https://www.dennisbaldivieso.com";
 
-// Estado en memoria por usuario (para producción o reinicios frecuentes conviene persistir en BD)
+// Estado en memoria (para producción o reinicios frecuentes conviene persistir en BD)
 const userSessions = new Map();
+const recentLeads = new Map();
 
 const TEXTS = {
   welcome:
@@ -54,36 +59,80 @@ const TEXTS = {
     SITE_URL + "? 🤝",
 
   completed:
-    "🎉 ¡Listo! Registré tus respuestas y envié el resumen a *Dennis Baldivieso* (" + ADMIN_PHONE_NUMBER + ") 📲.\n\n" +
-    "⏳ En breve se pondrá en contacto contigo. También puedes visitar " + SITE_URL + ".\n\n" +
+    "🎉 ¡Listo! Registré tus respuestas y envié el resumen a *nuestro equipo* 📲.\n\n" +
+    "⏳ En breve se pondrán en contacto contigo. También puedes visitar " + SITE_URL + ".\n\n" +
     "⚠️ *Nota:* El contenido es de formación y educación financiera práctica; no constituye asesoría financiera regulada ni promesa de rentabilidad garantizada.",
 
   escalated:
-    "💬 ¡Perfecto! Ya notifiqué a *Dennis Baldivieso* para que atienda tu consulta de forma directa 📲.\n\n" +
+    "💬 ¡Perfecto! Ya notifiqué a *nuestro equipo* para que atienda tu consulta de forma directa 📲.\n\n" +
     "⏳ Por favor aguarda su respuesta por este medio. Mientras tanto, puedes conocer más en " + SITE_URL + " 🌐."
 };
 
 async function sendWhatsAppMessage(to, body) {
   if (!PHONE_NUMBER_ID || !WHATSAPP_TOKEN) {
     console.warn("Faltan PHONE_NUMBER_ID o WHATSAPP_TOKEN en variables de entorno.");
-    return;
+    return null;
   }
 
-  await axios.post(
-    `https://graph.facebook.com/v21.0/${PHONE_NUMBER_ID}/messages`,
-    {
-      messaging_product: "whatsapp",
-      to,
-      type: "text",
-      text: { body }
-    },
-    {
-      headers: {
-        Authorization: `Bearer ${WHATSAPP_TOKEN}`,
-        "Content-Type": "application/json"
+  try {
+    const res = await axios.post(
+      `https://graph.facebook.com/v21.0/${PHONE_NUMBER_ID}/messages`,
+      {
+        messaging_product: "whatsapp",
+        to,
+        type: "text",
+        text: { body }
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${WHATSAPP_TOKEN}`,
+          "Content-Type": "application/json"
+        }
       }
-    }
-  );
+    );
+    return res.data;
+  } catch (err) {
+    console.error("Error Meta API (texto):", err.response?.data || err.message);
+    return null;
+  }
+}
+
+async function sendAdminTemplate(origin, prospectPhone) {
+  if (!ADMIN_TEMPLATE_NAME || !PHONE_NUMBER_ID || !WHATSAPP_TOKEN) return false;
+
+  try {
+    await axios.post(
+      `https://graph.facebook.com/v21.0/${PHONE_NUMBER_ID}/messages`,
+      {
+        messaging_product: "whatsapp",
+        to: ADMIN_PHONE_NUMBER,
+        type: "template",
+        template: {
+          name: ADMIN_TEMPLATE_NAME,
+          language: { code: ADMIN_TEMPLATE_LANG },
+          components: [
+            {
+              type: "body",
+              parameters: [
+                { type: "text", text: origin },
+                { type: "text", text: prospectPhone }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${WHATSAPP_TOKEN}`,
+          "Content-Type": "application/json"
+        }
+      }
+    );
+    return true;
+  } catch (err) {
+    console.error("Error Meta API (plantilla admin):", err.response?.data || err.message);
+    return false;
+  }
 }
 
 async function notifyAdmin(prospectPhone, origin, data) {
@@ -95,7 +144,17 @@ async function notifyAdmin(prospectPhone, origin, data) {
     (data.goal ? "🎯 Objetivo / Consulta: " + data.goal + "\n" : "") +
     (data.preference ? "🤝 Preferencia: " + data.preference + "\n" : "");
 
-  await sendWhatsAppMessage(ADMIN_PHONE_NUMBER, alertMsg);
+  recentLeads.set(prospectPhone, {
+    phone: prospectPhone,
+    origin,
+    data,
+    updatedAt: new Date().toISOString()
+  });
+
+  const sentText = await sendWhatsAppMessage(ADMIN_PHONE_NUMBER, alertMsg);
+  if (!sentText) {
+    await sendAdminTemplate(origin, prospectPhone);
+  }
 }
 
 async function handleIncomingText(from, rawText) {
@@ -111,8 +170,8 @@ async function handleIncomingText(from, rawText) {
     await notifyAdmin(from, "FORM_CONTACTO (Web)", { goal: text });
     await sendWhatsAppMessage(
       from,
-      "✅ ¡Gracias por escribir desde *dennisbaldivieso.com*! Ya envié los datos de tu formulario a *Dennis Baldivieso* para seguimiento 📲.\n\n" +
-        "⏳ En breve te responderá. Si quieres ver el temario mientras esperas, responde *2* o *MODULOS* 📚."
+      "✅ ¡Gracias por escribir desde *dennisbaldivieso.com*! Ya envié los datos de tu formulario a *nuestro equipo* para seguimiento 📲.\n\n" +
+        "⏳ En breve te responderán. Si quieres ver el temario mientras esperas, responde *2* o *MODULOS* 📚."
     );
     return;
   }
@@ -126,7 +185,11 @@ async function handleIncomingText(from, rawText) {
 
   if (upper.includes("INICIO_MENTORIA") || upper === "1" || upper === "INICIO") {
     session.step = "WAIT_BROKER";
-    session.data = { origin: upper.includes("INICIO_MENTORIA") ? "Botón Web (INICIO_MENTORIA)" : "Comando 1/INICIO" };
+    session.data = {
+      origin: upper.includes("INICIO_MENTORIA")
+        ? "Botón Web (INICIO_MENTORIA)"
+        : "Comando 1/INICIO"
+    };
     userSessions.set(from, session);
     await sendWhatsAppMessage(from, TEXTS.askBroker);
     return;
@@ -184,6 +247,32 @@ async function handleIncomingText(from, rawText) {
   await sendWhatsAppMessage(from, TEXTS.welcome);
 }
 
+// Endpoint protegido para consultar últimos prospectos
+app.get("/admin/leads", (req, res) => {
+  if (ADMIN_API_KEY && req.headers["x-api-key"] !== ADMIN_API_KEY) {
+    return res.sendStatus(401);
+  }
+  return res.json(Array.from(recentLeads.values()));
+});
+
+// Endpoint protegido para responder directamente al estudiante por WhatsApp
+app.post("/admin/reply", async (req, res) => {
+  if (ADMIN_API_KEY && req.headers["x-api-key"] !== ADMIN_API_KEY) {
+    return res.sendStatus(401);
+  }
+  const { to, message } = req.body || {};
+  if (!to || !message) {
+    return res.status(400).json({ error: "Faltan 'to' o 'message'" });
+  }
+
+  const cleanPhone = String(to).replace(/\D/g, "");
+  const result = await sendWhatsAppMessage(cleanPhone, message);
+  if (!result) {
+    return res.status(502).json({ error: "No se pudo enviar el mensaje en Meta API" });
+  }
+  return res.json({ ok: true, result });
+});
+
 // Verificación del Webhook de Meta
 app.get("/webhook", (req, res) => {
   const mode = req.query["hub.mode"];
@@ -203,18 +292,22 @@ app.post("/webhook", async (req, res) => {
   try {
     const entry = req.body?.entry?.[0];
     const change = entry?.changes?.[0];
-    const value = change?.value;
-    const message = value?.messages?.[0];
+    const message = change?.value?.messages?.[0];
 
-    if (!message || message.type !== "text") {
-      return;
-    }
+    if (!message) return;
 
     const from = message.from;
-    const bodyText = message.text?.body || "";
+    const bodyText =
+      message.type === "text"
+        ? message.text?.body || ""
+        : message.interactive?.button_reply?.title ||
+          message.interactive?.list_reply?.title ||
+          "";
+
+    if (!bodyText) return;
     await handleIncomingText(from, bodyText);
   } catch (err) {
-    console.error("Error procesando webhook:", err.message);
+    console.error("Error procesando webhook:", err.response?.data || err.message);
   }
 });
 
